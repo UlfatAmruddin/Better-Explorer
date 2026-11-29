@@ -8,6 +8,35 @@ Better Explorer is released under the MIT license. It is an independent project.
 
 It is an early preview: some Explorer features are missing or only partly done ([full list](docs/FEATURE-STATUS.md)).
 
+## Make Better Explorer your everyday file manager
+
+macOS doesn't let any app fully replace Finder, but a few minutes of setup make Better Explorer the one you reach for.
+Do these once, right after you [install](#install) it:
+
+1. **Keep it in Applications.** Run it from `/Applications`, not from the disk image or Downloads, so in-app
+   updates can replace it.
+2. **Keep it in the Dock.** With Better Explorer open, Control-click its Dock icon and choose **Options ▸ Keep in
+   Dock**. Drag it next to Finder, or to the place Finder used to have.
+3. **Open it when you log in.** In **System Settings ▸ General ▸ Login Items**, click **+** under *Open at Login* and
+   choose Better Explorer.
+4. **Pick up where you left off.** In Better Explorer, open **Folder Options ▸ View** and turn on **Restore previous
+   folder windows at launch**. Your windows and tabs come back after a restart.
+5. **Send folders to it from Finder and other apps.** Control-click a file or folder and choose **Services** (or
+   **Quick Actions**) **▸ Open in Better Explorer**. For a shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard
+   Shortcuts ▸ Services ▸ Files and Folders** and give *Open in Better Explorer* a key. You can also drop a folder on
+   the Dock icon.
+6. **From Terminal:** `open -a "Better Explorer" .` opens the current folder in a new tab.
+7. **Stay up to date.** Better Explorer checks for new versions about once a day and shows an **Update** button when
+   one is ready. You can also choose **Better Explorer ▸ Check for Updates…**. Your settings, history and saved
+   searches carry over.
+
+> **Don't set Better Explorer as the system file viewer** (the `NSFileViewer` setting some guides suggest). Better
+> Explorer doesn't handle those requests yet. "Show in Finder" in other apps, and the window that opens when you mount a
+> disk image, would open Better Explorer's Home or nothing at all, instead of the item. If you set it already, run `defaults delete -g NSFileViewer` in Terminal to undo it.
+
+To stop using Better Explorer this way, remove it from Login Items and the Dock. None of the steps above change
+Finder.
+
 > **Trademarks.** Better Explorer isn't affiliated with, endorsed by or sponsored by Microsoft. "Windows" and "File Explorer"
 > are trademarks of Microsoft Corporation and are used here only to describe the behavior Better Explorer follows. Better
 > Explorer uses its own artwork and the system font; no Microsoft icons, fonts or logos are included.
