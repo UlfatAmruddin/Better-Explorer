@@ -417,6 +417,38 @@ struct TestZip {
         #expect(DiskImage.mountPoints(of: image, inInfoPlist: Data("not a plist".utf8)).isEmpty)
     }
 
+    /// An app next to a link to /Applications is an installer (its window opens in Finder); either one alone, or a link
+    /// somewhere else, is an ordinary volume.
+    @Test func appInstallerVolumes() throws {
+        let fx = try Fixture()
+        let fm = FileManager.default
+        func link(_ path: String, to destination: String) throws {
+            try fm.createSymbolicLink(atPath: fx.url(path).path, withDestinationPath: destination)
+        }
+        _ = try fx.folder("installer/Demo.app/Contents")
+        try link("installer/Applications", to: "/Applications")
+        #expect(DiskImage.isAppInstaller(volume: fx.url("installer")))
+
+        _ = try fx.folder("named/Demo.app")
+        try link("named/Install here", to: "/Applications/")
+        #expect(DiskImage.isAppInstaller(volume: fx.url("named")), "the link's name doesn't matter")
+
+        _ = try fx.folder("appOnly/Demo.app")
+        #expect(!DiskImage.isAppInstaller(volume: fx.url("appOnly")))
+
+        _ = try fx.folder("linkOnly/docs")
+        try link("linkOnly/Applications", to: "/Applications")
+        #expect(!DiskImage.isAppInstaller(volume: fx.url("linkOnly")))
+
+        _ = try fx.folder("elsewhere/Demo.app")
+        try link("elsewhere/Applications", to: "/Users")
+        _ = try fx.folder("plainFolder/Demo.app")
+        _ = try fx.folder("plainFolder/Applications")
+        #expect(!DiskImage.isAppInstaller(volume: fx.url("elsewhere")))
+        #expect(!DiskImage.isAppInstaller(volume: fx.url("plainFolder")), "a real folder named Applications isn't the link")
+        #expect(!DiskImage.isAppInstaller(volume: fx.url("missing")))
+    }
+
     /// What decides how an image is mounted: a password (macOS asks during the attach) or a license agreement
     /// (handed to macOS). Anything unreadable counts as neither, so a damaged image shows its error.
     @Test func diskImagePasswordAndLicense() {

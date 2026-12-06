@@ -1874,6 +1874,20 @@ if want diskimages; then
     fact "the second open doesn't attach it again" test "$(grep '^system open:' "$R/p2.txt" | grep -o "attach $D/plain.dmg" | wc -l)" -eq 1
     detach_check_volumes
 
+    # An app installer (an app beside a link to /Applications) opens in Finder's window, designed for dragging the app
+    # onto Applications; this window stays where it is. Headless runs only record the Finder request.
+    mkdir -p "$D/app/Demo.app/Contents" && ln -s /Applications "$D/app/Applications"
+    if hdiutil create -quiet -fs HFS+ -volname "${V}A" -srcfolder "$D/app" -format UDZO "$D/installer.dmg"; then
+      run "$R" "$D" "wait:1;openitem:installer.dmg;wait:4;log:$R/a1.txt;quit"
+      contains "an app installer opens in Finder's window" "$R/a1.txt" "Finder window /Volumes/${V}A"
+      check "the window stays in its folder" "$R/a1.txt" "folder: $R/D"
+      contains "it says where the installer is" "$R/a1.txt" "opened in Finder. Drag the app onto Applications"
+      lacks "a plain image doesn't open in Finder" "$R/p1.txt" "Finder window /Volumes"
+    else
+      echo "skip  app installer: hdiutil couldn't create it"
+    fi
+    detach_check_volumes
+
     # An ISO mounts the same way.
     run "$R" "$D" "wait:1;openitem:disc.iso;wait:4;log:$R/i1.txt;quit"
     check "an ISO opens its volume here" "$R/i1.txt" "folder: /Volumes/${V}I"

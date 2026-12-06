@@ -114,6 +114,21 @@ public enum DiskImage {
         (data.flatMap(dictionary)?["Properties"] as? [String: Any])?["Software License Agreement"] as? Bool == true
     }
 
+    /// An app installer: the volume's top level holds an app and a link to /Applications, the layout made for
+    /// "drag the app onto Applications". Its window is designed in Finder (background, icon places), so it opens there.
+    /// Reads one folder and resolves only links and aliases, without mounting or asking anything. Off the main thread.
+    public static func isAppInstaller(volume: URL, fileManager: FileManager = .default) -> Bool {
+        guard let items = try? fileManager.contentsOfDirectory(at: volume, includingPropertiesForKeys: [.isSymbolicLinkKey, .isAliasFileKey]),
+              items.contains(where: { $0.pathExtension.lowercased() == "app" }) else { return false }
+        let applications = URL(fileURLWithPath: "/Applications").resolvingSymlinksInPath().path
+        return items.contains { item in
+            guard let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isAliasFileKey]),
+                  values.isSymbolicLink == true || values.isAliasFile == true,
+                  let target = try? URL(resolvingAliasFileAt: item, options: [.withoutUI, .withoutMounting]) else { return false }
+            return target.resolvingSymlinksInPath().path == applications
+        }
+    }
+
     private static func mountPoints(_ entities: [[String: Any]]) -> [URL] {
         entities.compactMap { $0["mount-point"] as? String }.map { URL(fileURLWithPath: $0) }
     }

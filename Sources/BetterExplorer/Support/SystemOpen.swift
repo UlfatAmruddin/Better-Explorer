@@ -89,6 +89,16 @@ enum SystemOpen {
         NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
+    /// A Finder window of `folder` itself, as its author designed it (an app installer's disk image), whichever app
+    /// is set as the file viewer. Returns false if Finder can't be found.
+    @discardableResult
+    static func openInFinder(_ folder: URL) -> Bool {
+        if suppressed("Finder window \(folder.path)") { return true }
+        guard let finder = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.finder") else { return false }
+        NSWorkspace.shared.open([folder], withApplicationAt: finder, configuration: NSWorkspace.OpenConfiguration())
+        return true
+    }
+
     /// Terminal in `folder` (Open in Terminal). Returns false if Terminal isn't installed.
     @discardableResult
     static func openTerminal(at folder: URL) -> Bool {

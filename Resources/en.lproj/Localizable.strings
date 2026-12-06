@@ -2157,6 +2157,7 @@
 "“%@” isn't empty anymore, so it wasn't removed." = "“%@” isn't empty anymore, so it wasn't removed.";
 "“%@” needs a search term after it." = "“%@” needs a search term after it.";
 "“%@” needs a search term before it." = "“%@” needs a search term before it.";
+"“%@” opened in Finder. Drag the app onto Applications to install it." = "“%@” opened in Finder. Drag the app onto Applications to install it.";
 "“%@” opens this address in your browser:\n\n%@\n\nSite: %@" = "“%@” opens this address in your browser:\n\n%@\n\nSite: %@";
 "“%@” points to this file on your Mac:\n\n%@" = "“%@” points to this file on your Mac:\n\n%@";
 "“%@” was changed by another app while this window was open." = "“%@” was changed by another app while this window was open.";
