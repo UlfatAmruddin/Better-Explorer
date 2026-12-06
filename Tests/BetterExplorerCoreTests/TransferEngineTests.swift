@@ -207,6 +207,9 @@ struct TransferProgressTests {
             #expect(fx.read("dst/a.txt") == "old", "the conflict was asked and skipped")
             #expect(report.results.count == 1)
         }
+        // The job's thread and its last decision task let go as they exit, just after the report arrives; the leak kept
+        // the transfer for good, so a short wait tells the two apart.
+        for _ in 0..<200 where finished != nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(finished == nil, "the transfer and everything its handlers capture are released")
     }
 
