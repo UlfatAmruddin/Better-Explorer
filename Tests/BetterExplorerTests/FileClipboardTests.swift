@@ -5,13 +5,31 @@ import Testing
 @testable import BetterExplorerCore
 
 /// The clipboard on real AppKit pasteboards, each private to its test; real Finder is checked by hand (FE-101).
-@Suite("Clipboard shared with other apps")
+/// One test at a time, like the app's single clipboard: a fresh CI machine starts the pasteboard service on first use,
+/// and a dozen tests asking at once all stalled for half a minute, one of them reading a stale change count.
+@Suite("Clipboard shared with other apps", .serialized)
 struct FileClipboardTests {
     private final class Board {
-        let pasteboard = NSPasteboard.withUniqueName()
+        let pasteboard: NSPasteboard
         let clipboard: FileClipboard
 
-        init() { clipboard = FileClipboard(pasteboard: pasteboard) }
+        init() {
+            Self.serviceReady
+            pasteboard = NSPasteboard.withUniqueName()
+            clipboard = FileClipboard(pasteboard: pasteboard)
+        }
+
+        /// Waits (up to a minute) until the pasteboard service has started and answers what was just written.
+        private static let serviceReady: Void = {
+            let probe = NSPasteboard.withUniqueName()
+            defer { probe.releaseGlobally() }
+            for _ in 0..<600 {
+                let written = probe.clearContents()
+                probe.setString("ready", forType: .string)
+                if probe.string(forType: .string) == "ready", probe.changeCount == written { return }
+                Thread.sleep(forTimeInterval: 0.1)
+            }
+        }()
 
         deinit { pasteboard.releaseGlobally() }
 
