@@ -417,36 +417,46 @@ struct TestZip {
         #expect(DiskImage.mountPoints(of: image, inInfoPlist: Data("not a plist".utf8)).isEmpty)
     }
 
-    /// An app next to a link to /Applications is an installer (its window opens in Finder); either one alone, or a link
-    /// somewhere else, is an ordinary volume.
+    /// Which volumes offer to install an app: one app beside a link to /Applications, or one app on its own.
     @Test func appInstallerVolumes() throws {
         let fx = try Fixture()
-        let fm = FileManager.default
-        func link(_ path: String, to destination: String) throws {
-            try fm.createSymbolicLink(atPath: fx.url(path).path, withDestinationPath: destination)
+        func volume(_ name: String, folders: [String], link: (name: String, to: String)? = nil) throws -> String? {
+            for folder in folders { _ = try fx.folder("\(name)/\(folder)") }
+            if let link {
+                try FileManager.default.createSymbolicLink(atPath: fx.url("\(name)/\(link.name)").path, withDestinationPath: link.to)
+            }
+            return AppInstaller.find(in: fx.url(name))?.name
         }
-        _ = try fx.folder("installer/Demo.app/Contents")
-        try link("installer/Applications", to: "/Applications")
-        #expect(DiskImage.isAppInstaller(volume: fx.url("installer")))
+        let toApplications = (name: "Applications", to: "/Applications")
+        #expect(try volume("installer", folders: ["Demo.app/Contents", "Extras"], link: toApplications) == "Demo")
+        #expect(try volume("named", folders: ["Demo.app", "Extras"], link: ("Install here", "/Applications/")) == "Demo", "the link's name doesn't matter")
+        #expect(try volume("alone", folders: ["Demo.app", ".background"]) == "Demo")
+        #expect(try volume("uninstaller", folders: ["Demo.app", "Uninstall Demo.app"], link: toApplications) == "Demo")
+        #expect(try volume("instapaper", folders: ["Instapaper.app"]) == "Instapaper")
 
-        _ = try fx.folder("named/Demo.app")
-        try link("named/Install here", to: "/Applications/")
-        #expect(DiskImage.isAppInstaller(volume: fx.url("named")), "the link's name doesn't matter")
+        #expect(try volume("setup", folders: ["Install Demo.app"]) == nil, "a setup app is run from the image")
+        #expect(try volume("setup2", folders: ["Demo Installer.app"]) == nil)
+        #expect(try volume("backup", folders: ["Demo.app", "Photos"]) == nil, "an app among other folders isn't an installer")
+        #expect(try volume("elsewhere", folders: ["Demo.app", "Extras"], link: ("Applications", "/Users")) == nil)
+        #expect(try volume("several", folders: ["One.app", "Two.app"], link: toApplications) == nil)
+        #expect(try volume("linkOnly", folders: ["docs"], link: toApplications) == nil)
+        #expect(AppInstaller.find(in: fx.url("missing")) == nil)
+    }
 
-        _ = try fx.folder("appOnly/Demo.app")
-        #expect(!DiskImage.isAppInstaller(volume: fx.url("appOnly")))
+    @Test func appInstallerDestinationAndVersion() throws {
+        let fx = try Fixture()
+        let shared = try fx.folder("Applications"), home = try fx.folder("home")
+        #expect(AppInstaller.applicationsFolder(shared: shared, home: home) == shared)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: shared.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: shared.path) }
+        #expect(AppInstaller.applicationsFolder(shared: shared, home: home).path == home.path + "/Applications", "no password is asked")
 
-        _ = try fx.folder("linkOnly/docs")
-        try link("linkOnly/Applications", to: "/Applications")
-        #expect(!DiskImage.isAppInstaller(volume: fx.url("linkOnly")))
-
-        _ = try fx.folder("elsewhere/Demo.app")
-        try link("elsewhere/Applications", to: "/Users")
-        _ = try fx.folder("plainFolder/Demo.app")
-        _ = try fx.folder("plainFolder/Applications")
-        #expect(!DiskImage.isAppInstaller(volume: fx.url("elsewhere")))
-        #expect(!DiskImage.isAppInstaller(volume: fx.url("plainFolder")), "a real folder named Applications isn't the link")
-        #expect(!DiskImage.isAppInstaller(volume: fx.url("missing")))
+        let app = try fx.folder("Demo.app")
+        #expect(AppInstaller.version(of: app) == nil)
+        _ = try fx.folder("Demo.app/Contents")
+        let info = try PropertyListSerialization.data(fromPropertyList: ["CFBundleShortVersionString": "2.7.3"], format: .binary, options: 0)
+        try info.write(to: fx.url("Demo.app/Contents/Info.plist"))
+        #expect(AppInstaller.version(of: app) == "2.7.3")
     }
 
     /// What decides how an image is mounted: a password (macOS asks during the attach) or a license agreement

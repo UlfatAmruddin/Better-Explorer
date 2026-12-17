@@ -171,6 +171,8 @@ if want headless; then
   P=$(cd "$R/F" && pwd -P)   # items are listed under the physical path (/private/var/…)
   contains "opening a file is only logged" "$R/h.txt" "system open: open $P/a.txt"
   contains "Show in Finder is only logged" "$R/h.txt" "reveal $P/a.txt"
+  run "$R" "$R/F" "wait:1;select:a.txt;click:file.showInFinder;wait:0.5;log:$R/h2.txt;quit" BETTER_EXPLORER_TEST_FINDER=off
+  lacks "Finder isn't started when it isn't running" "$R/h2.txt" "reveal"
   contains "Open in Terminal is only logged" "$R/h.txt" "Terminal"
   discard headless "$R"
 fi
@@ -1874,15 +1876,41 @@ if want diskimages; then
     fact "the second open doesn't attach it again" test "$(grep '^system open:' "$R/p2.txt" | grep -o "attach $D/plain.dmg" | wc -l)" -eq 1
     detach_check_volumes
 
-    # An app installer (an app beside a link to /Applications) opens in Finder's window, designed for dragging the app
-    # onto Applications; this window stays where it is. Headless runs only record the Finder request.
-    mkdir -p "$D/app/Demo.app/Contents" && ln -s /Applications "$D/app/Applications"
-    if hdiutil create -quiet -fs HFS+ -volname "${V}A" -srcfolder "$D/app" -format UDZO "$D/installer.dmg"; then
-      run "$R" "$D" "wait:1;openitem:installer.dmg;wait:4;log:$R/a1.txt;quit"
-      contains "an app installer opens in Finder's window" "$R/a1.txt" "Finder window /Volumes/${V}A"
+    # An app installer asks to install its app: copied to Applications (a private one here), image ejected (only recorded
+    # in a scripted run), and never through Finder. The image counts as downloaded, so the installed app must too.
+    app_info() {   # app_info <app> <version>
+      mkdir -p "$1/Contents"
+      printf '%s' "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>check.demo</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>$2</string></dict></plist>" > "$1/Contents/Info.plist"
+    }
+    app_version() { grep -o '<string>[0-9.]*</string>' "$1/Contents/Info.plist" 2>/dev/null | tr -cd '0-9.'; }
+    APPS="BETTER_EXPLORER_TEST_APPLICATIONS=$R/Applications"
+    app_info "$D/app/Demo.app" 2.0 && ln -s /Applications "$D/app/Applications"
+    app_info "$D/alone/Demo.app" 3.0   # no Applications link
+    if hdiutil create -quiet -fs HFS+ -volname "${V}A" -srcfolder "$D/app" -format UDZO "$D/installer.dmg" && \
+       hdiutil create -quiet -fs HFS+ -volname "${V}B" -srcfolder "$D/alone" -format UDZO "$D/alone.dmg"; then
+      xattr -w com.apple.quarantine "0083;65000000;Check;" "$D/installer.dmg"
+      run "$R" "$D" "wait:1;openitem:installer.dmg;wait:4;log:$R/a1.txt;button:Install;wait:4;log:$R/a2.txt;button:Open;wait:1;log:$R/a3.txt;quit" "$APPS"
+      contains "an app installer asks to install the app" "$R/a1.txt" "Install “Demo”?"
       check "the window stays in its folder" "$R/a1.txt" "folder: $R/D"
-      contains "it says where the installer is" "$R/a1.txt" "opened in Finder. Drag the app onto Applications"
-      lacks "a plain image doesn't open in Finder" "$R/p1.txt" "Finder window /Volumes"
+      contains "it says when the app is installed" "$R/a2.txt" "“Demo” is installed."
+      fact "the app is in Applications" test "$(app_version "$R/Applications/Demo.app")" = 2.0
+      fact "macOS still checks the installed app" test -n "$(xattr -p com.apple.quarantine "$R/Applications/Demo.app/Contents/Info.plist" 2>/dev/null)"
+      contains "the disk image is ejected" "$R/a2.txt" "eject /Volumes/${V}A"
+      contains "Open starts the installed app" "$R/a3.txt" "launch Demo"
+      lacks "Finder isn't asked for anything" "$R/a3.txt" "reveal "
+      lacks "a plain image doesn't offer an install" "$R/p1.txt" "Install “"
+
+      # Opened from another app (a browser), without an Applications link, over the older version.
+      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;wait:4;log:$R/a4.txt;button:Replace;wait:4;log:$R/a5.txt;quit" "$APPS"
+      contains "an image from another app asks too" "$R/a4.txt" "Replace “Demo”?"
+      contains "it names both versions" "$R/a4.txt" "Version 2.0 is in your Applications folder, and this disk image has version 3.0."
+      contains "replacing asks nothing more" "$R/a5.txt" "“Demo” is installed."
+      fact "the new version is in Applications" test "$(app_version "$R/Applications/Demo.app")" = 3.0
+      fact "the old version is in the Trash" test "$(app_version "$R/trash/Demo.app")" = 2.0
+      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;wait:4;button:Show Files;wait:2;log:$R/a6.txt;quit" "$APPS"
+      check "Show Files opens the disk image" "$R/a6.txt" "folder: /Volumes/${V}B"
+      run "$R" "$D" "wait:1;opendoc:$D/plain.dmg;wait:4;log:$R/a7.txt;quit" "$APPS"
+      check "a plain image from another app opens here" "$R/a7.txt" "folder: /Volumes/${V}P"
     else
       echo "skip  app installer: hdiutil couldn't create it"
     fi
@@ -1933,7 +1961,7 @@ EOF
     if hdiutil udifrez -xml "$R/license.plist" '' "$D/license.dmg" >/dev/null 2>&1; then
       run "$R" "$D" "wait:1;openitem:license.dmg;wait:4;log:$R/s1.txt;quit"
       contains "an image with a license agreement goes to macOS's prompt" "$R/s1.txt" "handoff=license $D/license.dmg"
-      contains "macOS is asked to open it" "$R/s1.txt" "open $D/license.dmg"
+      contains "macOS's own opener is asked, not the default app" "$R/s1.txt" "open $D/license.dmg with DiskImageMounter"
       lacks "it isn't attached first" "$R/s1.txt" "attach $D/license.dmg"
       check "nothing was mounted without the agreement" "$R/s1.txt" "folder: $R/D"
     else

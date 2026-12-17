@@ -264,10 +264,10 @@ final class PreviousVersionsTab: PropertiesTab, PropertiesTabDebug {
         }
     }
 
-    /// Time Machine opens on Finder's front window, so the item is revealed in Finder first.
+    /// Time Machine opens on Finder's front window, so the item is revealed there first when Finder is running.
     private func browseTimeMachine() {
         guard let url = model.single?.url else { return }
-        SystemOpen.reveal([url])
+        if SystemOpen.isFinderRunning { SystemOpen.reveal([url]) }
         let app = URL(fileURLWithPath: "/System/Applications/Time Machine.app")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             SystemOpen.openApplication(at: app)

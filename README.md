@@ -25,17 +25,19 @@ Do these once, right after you [install](#install) it:
    **Quick Actions**) **▸ Open in Better Explorer**. For a shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard
    Shortcuts ▸ Services ▸ Files and Folders** and give *Open in Better Explorer* a key. You can also drop a folder on
    the Dock icon.
-6. **From Terminal:** `open -a "Better Explorer" .` opens the current folder in a new tab.
-7. **Stay up to date.** Better Explorer checks for new versions about once a day and shows an **Update** button when
+6. **Install downloaded apps without Finder.** In **Folder Options ▸ General ▸ Disk images**, turn on **Open .dmg files
+   from browsers and other apps here**. Opening a downloaded .dmg then asks to install its app into Applications.
+7. **From Terminal:** `open -a "Better Explorer" .` opens the current folder in a new tab.
+8. **Stay up to date.** Better Explorer checks for new versions about once a day and shows an **Update** button when
    one is ready. You can also choose **Better Explorer ▸ Check for Updates…**. Your settings, history and saved
    searches carry over.
 
 > **Don't set Better Explorer as the system file viewer** (the `NSFileViewer` setting some guides suggest). Better
-> Explorer doesn't handle those requests yet. "Show in Finder" in other apps, and the window that opens when you mount a
-> disk image, would open Better Explorer's Home or nothing at all, instead of the item. If you set it already, run `defaults delete -g NSFileViewer` in Terminal to undo it.
+> Explorer doesn't handle those requests yet. "Show in Finder" in other apps would open Better Explorer's Home or nothing
+> at all, instead of the item. If you set it already, run `defaults delete -g NSFileViewer` in Terminal to undo it.
 
-To stop using Better Explorer this way, remove it from Login Items and the Dock. None of the steps above change
-Finder.
+To stop using Better Explorer this way, remove it from Login Items and the Dock, and turn the disk image option off. None of
+the steps above change Finder.
 
 > **Trademarks.** Better Explorer isn't affiliated with, endorsed by or sponsored by Microsoft. "Windows" and "File Explorer"
 > are trademarks of Microsoft Corporation and are used here only to describe the behavior Better Explorer follows. Better

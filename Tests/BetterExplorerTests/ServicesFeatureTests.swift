@@ -61,6 +61,14 @@ struct ServicesDeclarationTests {
         let folder = try #require(types.first { ($0["LSItemContentTypes"] as? [String])?.contains("public.folder") == true })
         #expect(folder["LSHandlerRank"] as? String == "None")
     }
+
+    /// Offered for disk images, but never their default until the user says so in Folder Options.
+    @Test func diskImagesAreOfferedNotClaimed() throws {
+        let types = try #require(try Self.infoPlist()["CFBundleDocumentTypes"] as? [[String: Any]])
+        let images = try #require(types.first { ($0["LSItemContentTypes"] as? [String])?.contains("com.apple.disk-image-udif") == true })
+        #expect(images["LSHandlerRank"] as? String == "Alternate")
+        #expect(images["LSItemContentTypes"] as? [String] == DiskImage.contentTypes)
+    }
 }
 
 /// Aliases from outside behave as a double-click does: a folder alias opens its target, a file alias is revealed.

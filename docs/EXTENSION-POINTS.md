@@ -53,7 +53,7 @@ Registered in this order (each after what it requires; "core" is required by all
 | Point | Kind | For | Contributions, in run order |
 |---|---|---|---|
 | `InteractionHooks.openFile` | Handlers | Opening a file from an item view; true = handled. `(window, file) -> handled` | `windows-shortcuts.archive-member` (first), `archives.open-file` (early), `item-actions.shortcuts`, `windows-shortcuts.open` (late) |
-| `Shortcuts.openTarget` | Handlers | An alias is being opened; true = its resolved target was handled. `(window, target) -> handled` | `windows-shortcuts.alias-target` |
+| `Shortcuts.openTarget` | Handlers | An alias is being opened; true = its resolved target was handled. `(window, target) -> handled` | `archives.disk-image`, `windows-shortcuts.alias-target` |
 | `InteractionHooks.commitRename` | Handlers | An inline rename was committed; answer when the feature performs it. `(window, item, newName) -> done?` | `item-actions.multi-rename` |
 | `InteractionHooks.drop` | Handlers | Files dropped on a folder; true = handled. `(window, kind, urls, folder) -> handled` | `item-actions.drop-polish` |
 | `InteractionHooks.dragHover` | Observers | A file drag rests on something that can spring open (nil = left it). `(key?, activate?)` | `item-actions.spring-loading` |
@@ -80,6 +80,7 @@ Registered in this order (each after what it requires; "core" is required by all
 | `WindowHooks.openFolder` | Handlers | Opening one folder from the item view; true = handled (opened elsewhere). `(window, location) -> handled` | `folder-options.own-window` |
 | `WindowHooks.startLocation` | Provided | Where new windows and tabs open. `() -> Location` | `folder-options.open-to` |
 | `WindowHooks.restoreSession` | Provided | Reopens the last session's windows at launch. `(app)` | `folder-options.session-restore` |
+| `WindowHooks.openDiskImage` | Provided | Mounts a disk image another app asked to open, and shows what it holds. `(image)` | `archives.mount` |
 | `TabState.visibleItemsFilter` | Pipeline | Narrows a tab's rows after the search text (column header filters). `(items, tab) -> items` | `details-depth.column-filters` |
 | `BrowserWindowController.networkAddressHandler` | Handlers | A network address typed in the address bar; true = handled. `(window, url) -> handled` | `network.typed-address` |
 | `BrowserWindowController.unresolvedAddress` | Handlers | Address text the resolver could not place; true = handled. `(window, text, error) -> handled` | `address-entry.shell-names` |
@@ -148,7 +149,7 @@ Registered in this order (each after what it requires; "core" is required by all
 | Point | Kind | For | Contributions, in run order |
 |---|---|---|---|
 | `FolderOptionsHistory.clearers` | Pipeline | Clears a feature's history for "Clear Better Explorer history"; adds the count removed. `(removed) -> removed` | `folder-options.home-history` |
-| `FolderOptionsWindowController.generalGroups` | Pipeline | Groups other features add at the end of Folder Options' General page. `(groups) -> groups` | — |
+| `FolderOptionsWindowController.generalGroups` | Pipeline | Groups other features add at the end of Folder Options' General page. `(groups) -> groups` | `archives.default-disk-images` |
 | `PerformanceDebug.extraMemoryFields` | Pipeline | More key=value fields for the memlog script step. `(line) -> line` | — |
 | `DebugScript.loggers` | Pipeline | Lines the log: script step appends. `(text, window) -> text` | `icon-views.log`, `details-depth.log`, `details-depth.marquee-log`, `home.log`, `this-mac.log`, `search.log`, `file-operations.log`, `properties.log`, `archives.log`, `network.log`, `trash.log`, `trash.log-2`, `cloud.log`, `cloud-providers.log`, `finder-tags.log`, `folder-options.log`, `gallery-libraries.log`, `item-actions.log`, `item-actions.log-2`, `accessibility.log`, `visual-parity.log`, `visual-parity.log-2`, `consistency.log`, `consistency.log-2`, `file-operations-extras.log`, `file-operations-extras.log-2`, `performance.log`, `address-entry.handoff`, `services.log`, `promised-files.log`, `promised-files.interop-log`, `clipboard-interop.log`, `reliability.log`, `reliability.command-bar-tooltips`, `workspaces.log`, `acceptance-steps.log`, `settings-transfer.log`, `windows-shortcuts.log`, `updates.log` |
 

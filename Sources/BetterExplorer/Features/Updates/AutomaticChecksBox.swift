@@ -10,15 +10,7 @@ final class AutomaticChecksBox: NSButton {
     static func group() -> NSView {
         let group = GroupBoxView(title: L10n.tr("Updates"), symbol: "arrow.down.circle")
         group.content.addArrangedSubview(AutomaticChecksBox())
-        let note = NSTextField(wrappingLabelWithString: L10n.tr("About once a day. A newer version shows an Update button beside the tabs; nothing is installed until you choose."))
-        note.font = DialogStyle.noteFont
-        note.textColor = Theme.secondaryText
-        note.isSelectable = false
-        note.preferredMaxLayoutWidth = 300
-        // Aligned with the switch's title, like the dialog's other notes.
-        let indent = NSStackView(views: [note])
-        indent.edgeInsets = NSEdgeInsets(top: 0, left: 20, bottom: 0, right: 0)
-        group.content.addArrangedSubview(indent)
+        group.content.addArrangedSubview(DialogStyle.note(L10n.tr("About once a day. A newer version shows an Update button beside the tabs; nothing is installed until you choose.")))
         return group
     }
 

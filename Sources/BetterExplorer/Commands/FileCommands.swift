@@ -122,7 +122,8 @@ enum FileCommands {
                 id: "file.showInFinder", title: "Show in Finder", shortcut: Shortcut("r", [.command, .option]),
                 placements: [.itemContextMenu(.tools, 20), .backgroundContextMenu(.tools, 20), .treeContextMenu(.tools, 20),
                              .mainMenu("File", .tools, 10)],
-                isEnabled: { !$0.selection.isEmpty || $0.targetFolder != nil },
+                isAvailable: { $0.surface == .menuBar || SystemOpen.isFinderRunning },
+                isEnabled: { SystemOpen.isFinderRunning && (!$0.selection.isEmpty || $0.targetFolder != nil) },
                 perform: { ctx in
                     let urls = ctx.selection.map(\.url)
                     SystemOpen.reveal(urls.isEmpty ? ctx.targetFolder.map { [$0] } ?? [] : urls)

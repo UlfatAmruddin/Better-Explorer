@@ -261,6 +261,7 @@ final class TrashAccessPage: NSViewController, LocationPageStatus {
         retry.bezelStyle = .rounded
         let finder = NSButton(title: L10n.tr("Show the Trash in Finder"), target: self, action: #selector(showInFinder))
         finder.bezelStyle = .rounded
+        finder.isHidden = !SystemOpen.isFinderRunning
         let buttons = NSStackView(views: [open, retry, finder])
         buttons.spacing = 8
         let stack = NSStackView(views: [icon, title, detail, buttons])

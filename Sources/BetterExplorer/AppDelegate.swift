@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func show(_ plan: ExternalOpen.Plan) {
-        guard !plan.targets.isEmpty || plan.skipped > 0 else { return }
+        guard !plan.targets.isEmpty || !plan.images.isEmpty || plan.skipped > 0 else { return }
         if !Self.isHeadless { NSApp.activate(ignoringOtherApps: true) }
         for target in plan.targets {
             if let front = BrowserWindowController.active {
@@ -107,6 +107,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 front.window?.makeKeyAndOrderFront(nil)
             } else {
                 openWindow(at: target.location, select: target.select)
+            }
+        }
+        if !plan.images.isEmpty {
+            // Later, so at launch what they show belongs to the first window.
+            DispatchQueue.main.async { [self] in
+                if BrowserWindowController.active == nil { openWindow() }
+                plan.images.forEach { WindowHooks.openDiskImage.value?($0) }
             }
         }
         guard plan.skipped > 0 else { return }

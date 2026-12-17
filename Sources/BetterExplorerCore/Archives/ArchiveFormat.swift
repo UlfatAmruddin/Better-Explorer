@@ -85,6 +85,10 @@ public enum ArchiveCreateFormat: String, Sendable, CaseIterable {
 public enum DiskImage {
     public static let extensions: Set<String> = ["iso", "dmg", "img", "cdr", "sparseimage", "sparsebundle", "toast"]
 
+    /// The file types macOS knows those extensions by (Info.plist declares the same ones).
+    public static let contentTypes = ["com.apple.disk-image-udif", "public.iso-image", "com.apple.disk-image-cdr",
+                                      "com.apple.disk-image-sparse", "com.apple.disk-image-sparse-bundle"]
+
     public static func isDiskImage(_ url: URL) -> Bool { extensions.contains(url.pathExtension.lowercased()) }
 
     /// Mount points from `hdiutil attach -plist` output.
@@ -112,21 +116,6 @@ public enum DiskImage {
     /// but macOS's DiskImageMounter can.
     public static func hasLicenseAgreement(fromPlist data: Data?) -> Bool {
         (data.flatMap(dictionary)?["Properties"] as? [String: Any])?["Software License Agreement"] as? Bool == true
-    }
-
-    /// An app installer: the volume's top level holds an app and a link to /Applications, the layout made for
-    /// "drag the app onto Applications". Its window is designed in Finder (background, icon places), so it opens there.
-    /// Reads one folder and resolves only links and aliases, without mounting or asking anything. Off the main thread.
-    public static func isAppInstaller(volume: URL, fileManager: FileManager = .default) -> Bool {
-        guard let items = try? fileManager.contentsOfDirectory(at: volume, includingPropertiesForKeys: [.isSymbolicLinkKey, .isAliasFileKey]),
-              items.contains(where: { $0.pathExtension.lowercased() == "app" }) else { return false }
-        let applications = URL(fileURLWithPath: "/Applications").resolvingSymlinksInPath().path
-        return items.contains { item in
-            guard let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isAliasFileKey]),
-                  values.isSymbolicLink == true || values.isAliasFile == true,
-                  let target = try? URL(resolvingAliasFileAt: item, options: [.withoutUI, .withoutMounting]) else { return false }
-            return target.resolvingSymlinksInPath().path == applications
-        }
     }
 
     private static func mountPoints(_ entities: [[String: Any]]) -> [URL] {

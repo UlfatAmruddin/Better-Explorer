@@ -68,6 +68,15 @@ enum ArchiveFeature: ExplorerFeature {
         }
         // Members and ISO images open before shortcuts are resolved (item-actions.shortcuts runs at .normal).
         InteractionHooks.openFile.register("archives.open-file", order: .early, handles: { window, file in openFile(file, in: window) })
+        Shortcuts.openTarget.register("archives.disk-image", handles: { window, target in
+            guard DiskImage.isDiskImage(target) else { return false }
+            ArchiveJobs.mount(target, window: window, fallbackToBrowse: true)
+            return true
+        })
+        WindowHooks.openDiskImage.provide("archives.mount") { image in
+            ArchiveJobs.mount(image, window: BrowserWindowController.active, inNewTab: true, fallbackToBrowse: true)
+        }
+        FolderOptionsWindowController.generalGroups.add("archives.default-disk-images") { $0 + [DiskImageDefaultBox.group()] }
         // Members aren't files on disk.
         CommandRegistry.shared.hide("file.sendTo", "archives.no-send-to", when: inArchive)
     }

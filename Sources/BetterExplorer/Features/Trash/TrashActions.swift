@@ -79,7 +79,7 @@ enum TrashActions {
                     window?.statusBar.setMessage(nil)
                     let alert = NSAlert()
                     alert.messageText = L10n.tr("Better Explorer can't empty the Trash without Full Disk Access.")
-                    alert.informativeText = L10n.tr("macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, or empty the Trash in Finder.")
+                    alert.informativeText = L10n.tr("macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, then try again.")
                     alert.addButton(withTitle: L10n.tr("Open Settings"))
                     alert.addButton(withTitle: L10n.tr("Cancel"))
                     present(alert, in: window?.window) { if $0 == .alertFirstButtonReturn { SystemOpen.open(TrashAccessPage.settingsURL) } }
@@ -212,7 +212,7 @@ enum TrashActions {
                 if let summary = restoreSummary(restored: restored.count, skipped: skipped) { window?.statusBar.setMessage(summary) }
                 if unknown > 0 {
                     NSAlert.show(L10n.plural(one: "%lld item can't be restored.", other: "%lld items can't be restored.", unknown),
-                                 L10n.tr("Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back items deleted in Finder, use Finder's Put Back."),
+                                 L10n.tr("Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back other items, cut them here and paste them where you want them."),
                                  style: .informational, in: window?.window)
                 } else if !failures.isEmpty {
                     NSAlert.show(L10n.tr("Some items couldn't be restored."), failures.prefix(10).joined(separator: "\n"), in: window?.window)
@@ -312,7 +312,7 @@ enum TrashActions {
                 alert.icon = TrashIcon.image(full: TrashStore.isFull == true, size: 64)
                 alert.messageText = L10n.tr("Trash Properties")
                 alert.informativeText = lines.joined(separator: "\n\n")
-                    + "\n\n" + L10n.tr("macOS manages the Trash size. To remove items automatically after 30 days, use Finder › Settings › Advanced.")
+                    + "\n\n" + L10n.tr("macOS manages the Trash size.")
                 present(alert, in: window?.window) { _ in }
             }
         }

@@ -41,6 +41,19 @@
 			<key>LSItemContentTypes</key><array><string>public.folder</string></array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeName</key><string>Disk Image</string>
+			<key>CFBundleTypeRole</key><string>Viewer</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.apple.disk-image-udif</string>
+				<string>public.iso-image</string>
+				<string>com.apple.disk-image-cdr</string>
+				<string>com.apple.disk-image-sparse</string>
+				<string>com.apple.disk-image-sparse-bundle</string>
+			</array>
+		</dict>
+		<dict>
 			<key>CFBundleTypeName</key><string>Better Explorer Saved Search</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Owner</string>

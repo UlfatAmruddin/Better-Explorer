@@ -27,7 +27,7 @@ enum SystemOpen {
 
     // MARK: Files, folders, web and settings addresses
 
-    /// Opens a file, a folder in Finder, or an address (web, `x-apple.systempreferences:`, `smb:`).
+    /// Opens a file or an address (web, `x-apple.systempreferences:`, `smb:`).
     @discardableResult
     static func open(_ url: URL) -> Bool {
         if suppressed("open \(url.isFileURL ? url.path : url.absoluteString)") { return true }
@@ -89,15 +89,15 @@ enum SystemOpen {
         NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
-    /// A Finder window of `folder` itself, as its author designed it (an app installer's disk image), whichever app
-    /// is set as the file viewer. Returns false if Finder can't be found.
-    @discardableResult
-    static func openInFinder(_ folder: URL) -> Bool {
-        if suppressed("Finder window \(folder.path)") { return true }
-        guard let finder = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.finder") else { return false }
-        NSWorkspace.shared.open([folder], withApplicationAt: finder, configuration: NSWorkspace.OpenConfiguration())
-        return true
+    /// Finder is never started by Better Explorer: what only Finder can show is offered while it already runs.
+    /// A headless run says so in `BETTER_EXPLORER_TEST_FINDER` (off = not running).
+    static var isFinderRunning: Bool {
+        if isSuppressed { return Automation.environment["BETTER_EXPLORER_TEST_FINDER"] != "off" }
+        return !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").isEmpty
     }
+
+    /// macOS's own disk image opener, by name: Better Explorer itself may be the default app for disk images.
+    static let diskImageMounter = URL(fileURLWithPath: "/System/Library/CoreServices/DiskImageMounter.app")
 
     /// Terminal in `folder` (Open in Terminal). Returns false if Terminal isn't installed.
     @discardableResult
@@ -134,6 +134,10 @@ enum SystemOpen {
     static func setDefaultApplication(at app: URL, toOpen type: UTType, completion: @escaping (Error?) -> Void) {
         if suppressed("default app for \(type.identifier): \(app.deletingPathExtension().lastPathComponent)") { completion(nil); return }
         NSWorkspace.shared.setDefaultApplication(at: app, toOpen: type, completion: completion)
+    }
+
+    static func isDefaultApplication(for type: UTType) -> Bool {
+        NSWorkspace.shared.urlForApplication(toOpen: type).flatMap { Bundle(url: $0)?.bundleIdentifier } == Bundle.main.bundleIdentifier
     }
 
     /// The default app for one file.

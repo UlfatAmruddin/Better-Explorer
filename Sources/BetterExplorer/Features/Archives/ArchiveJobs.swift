@@ -375,11 +375,10 @@ enum ArchiveJobs {
 
     // MARK: - Disk images (FE-171)
 
-    /// Attaches a disk image with `hdiutil` and opens its volume (`show`): in this window, or in Finder's window for an
-    /// app installer. An image that is already attached opens where it is. Each image is asked about once at most: macOS shows its own
-    /// password prompt during the attach, and an image with a license agreement (which `hdiutil` can't show) goes
-    /// to macOS's DiskImageMounter, after which its volume opens here.
-    static func mount(_ image: URL, window controller: BrowserWindowController?, fallbackToBrowse: Bool) {
+    /// Attaches a disk image with `hdiutil`, then shows it (`Mounted.show`). An image that is already attached opens where
+    /// it is. Each image is asked about once at most: macOS shows its own password prompt during the attach, and an image
+    /// with a license agreement (which `hdiutil` can't show) goes to macOS's DiskImageMounter, after which it shows here.
+    static func mount(_ image: URL, window controller: BrowserWindowController?, inNewTab: Bool = false, fallbackToBrowse: Bool) {
         let process = ToolProcess()
         let activity = OperationCenter.Activity(text: L10n.format("Mounting “%@”", image.lastPathComponent)) { process.cancel() }
         OperationCenter.shared.begin(activity)
@@ -387,12 +386,12 @@ enum ArchiveJobs {
         DispatchQueue.global(qos: .userInitiated).async {
             // None of these questions shows a prompt. An image that is already mounted opens where it is, without
             // asking anything again; imageinfo would ask for an encrypted image's password, so it comes after isencrypted.
-            if let mount = mountPoint(of: image, process: process) {
-                let installer = DiskImage.isAppInstaller(volume: mount)
+            if let volume = mountPoint(of: image, process: process) {
+                let mounted = Mounted(volume: volume)
                 return DispatchQueue.main.async {
                     OperationCenter.shared.end(activity)
                     guard !process.isCancelled else { return }
-                    show(mount, isAppInstaller: installer, in: weakController)
+                    mounted.show(in: weakController, inNewTab: inNewTab)
                 }
             }
             let encrypted = DiskImage.isEncrypted(fromPlist: (try? process.run(hdiutil, ["isencrypted", "-plist", image.path]))?.stdout)
@@ -402,21 +401,21 @@ enum ArchiveJobs {
             let output = license || passwordRefused ? nil
                 : try? process.run(hdiutil, ["attach", "-plist"] + SystemOpen.attachArguments(for: image) + [image.path])
             let mounted = output.flatMap { $0.status == 0 ? DiskImage.mountPoints(fromPlist: $0.stdout).first : nil }
-            let installer = mounted.map { DiskImage.isAppInstaller(volume: $0) } ?? false
+                .map(Mounted.init)
             DispatchQueue.main.async {
                 OperationCenter.shared.end(activity)
                 guard !process.isCancelled else { return }
-                if license { return handOff(image, window: weakController) }
+                if license { return handOff(image, window: weakController, inNewTab: inNewTab) }
                 if passwordRefused {
                     ArchiveFeature.lastHandOff = "password not asked \(image.path)"
                     return
                 }
                 guard let output else { return }
-                if let mounted { return show(mounted, isAppInstaller: installer, in: weakController) }
+                if let mounted { return mounted.show(in: weakController, inNewTab: inNewTab) }
                 if encrypted {
                     // The password prompt was cancelled: no second prompt and no error. hdiutil cancels the same way
                     // when the image also has a license agreement, which only Finder's DiskImageMounter can show.
-                    weakController?.statusBar.setMessage(L10n.format("“%@” wasn't mounted. If it has a license agreement, open it from Finder.", image.lastPathComponent))
+                    weakController?.statusBar.setMessage(L10n.format("“%@” wasn't mounted. If it has a license agreement, open it with DiskImageMounter.", image.lastPathComponent))
                     return
                 }
                 let reason = ArchiveError.summarize(output.stderr).replacingOccurrences(of: "hdiutil: attach failed - ", with: "")
@@ -427,22 +426,32 @@ enum ArchiveJobs {
                 }
                 ArchiveFeature.alert(L10n.format("“%@” couldn't be mounted.", "\(image.lastPathComponent)"),
                              (reason.isEmpty ? L10n.tr("The disk image may be damaged or in an unsupported format.") : reason.prefix(1).uppercased() + reason.dropFirst() + ".")
-                                + L10n.tr("\n\nYou can also open it with DiskImageMounter from Finder."), in: weakController?.window)
+                                + L10n.tr("\n\nYou can also try Open with ▸ DiskImageMounter."), in: weakController?.window)
             }
         }
     }
 
     static let hdiutil = "/usr/bin/hdiutil"
 
-    /// A mounted volume opens in `controller`, except an app installer: Finder shows the window its author designed for
-    /// dragging the app onto Applications, whichever app is the file viewer, and this window stays where it is.
-    static func show(_ volume: URL, isAppInstaller: Bool, in controller: BrowserWindowController?) {
-        ArchiveFeature.lastMount = volume
-        if isAppInstaller, SystemOpen.openInFinder(volume) {
-            controller?.statusBar.setMessage(L10n.format("“%@” opened in Finder. Drag the app onto Applications to install it.", volume.lastPathComponent))
-            return
+    /// A mounted image and what is in it. Made off the main thread, shown on it.
+    struct Mounted {
+        let volume: URL
+        let offer: AppInstall.Offer?
+
+        init(volume: URL) {
+            self.volume = volume
+            offer = AppInstall.Offer(volume: volume)
         }
-        controller?.navigate(to: .folder(volume))
+
+        /// An app installer asks to install its app; any other volume opens in `controller`.
+        func show(in controller: BrowserWindowController?, inNewTab: Bool) {
+            ArchiveFeature.lastMount = volume
+            let openVolume = { [volume, weak controller] in
+                if inNewTab { controller?.openTab(.folder(volume)) } else { controller?.navigate(to: .folder(volume)) }
+            }
+            guard let offer, controller != nil else { return openVolume() }
+            AppInstall.ask(offer, in: controller, showFiles: openVolume)
+        }
     }
 
     /// Where `image` is mounted now, from `hdiutil info` (which never asks anything). Off the main thread.
@@ -450,11 +459,10 @@ enum ArchiveJobs {
         (try? process.run(hdiutil, ["info", "-plist"])).flatMap { DiskImage.mountPoints(of: image, inInfoPlist: $0.stdout).first }
     }
 
-    /// DiskImageMounter shows the agreement; the volume then opens as `show` decides (FE-171). Finder may open it as
-    /// well, since that is DiskImageMounter's own behavior.
-    private static func handOff(_ image: URL, window controller: BrowserWindowController?) {
-        MountHandOff.openWhenMounted(image, in: controller)
-        SystemOpen.open(image)
+    /// DiskImageMounter shows the agreement; the volume then shows here (FE-171).
+    private static func handOff(_ image: URL, window controller: BrowserWindowController?, inNewTab: Bool) {
+        MountHandOff.openWhenMounted(image, in: controller, inNewTab: inNewTab)
+        SystemOpen.open([image], withApplicationAt: SystemOpen.diskImageMounter)
         ArchiveFeature.lastHandOff = "license \(image.path)"
         controller?.statusBar.setMessage(L10n.format("“%@” has a license agreement. macOS shows it, then the drive opens here.", image.lastPathComponent))
     }
@@ -468,17 +476,19 @@ final class MountHandOff {
 
     private let image: URL
     private weak var controller: BrowserWindowController?
+    private let inNewTab: Bool
     private var observer: NSObjectProtocol?
 
-    private init(image: URL, controller: BrowserWindowController?) {
+    private init(image: URL, controller: BrowserWindowController?, inNewTab: Bool) {
         self.image = image
+        self.inNewTab = inNewTab
         self.controller = controller
     }
 
-    static func openWhenMounted(_ image: URL, in controller: BrowserWindowController?) {
+    static func openWhenMounted(_ image: URL, in controller: BrowserWindowController?, inNewTab: Bool = false) {
         // A second hand-off of the same image replaces the first, so the volume opens once.
         pending.filter { $0.image == image }.forEach { $0.finish() }
-        let handOff = MountHandOff(image: image, controller: controller)
+        let handOff = MountHandOff(image: image, controller: controller, inNewTab: inNewTab)
         pending.append(handOff)
         handOff.observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { [weak handOff] _ in handOff?.check() }
@@ -491,13 +501,12 @@ final class MountHandOff {
     private func check() {
         let image = image
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let mount = ArchiveJobs.mountPoint(of: image)
-            let installer = mount.map { DiskImage.isAppInstaller(volume: $0) } ?? false
+            let mounted = ArchiveJobs.mountPoint(of: image).map(ArchiveJobs.Mounted.init)
             DispatchQueue.main.async {
-                guard let self, let mount, self.observer != nil else { return }
+                guard let self, let mounted, self.observer != nil else { return }
                 let controller = self.controller
                 self.finish()
-                ArchiveJobs.show(mount, isAppInstaller: installer, in: controller)
+                mounted.show(in: controller, inNewTab: self.inNewTab)
             }
         }
     }

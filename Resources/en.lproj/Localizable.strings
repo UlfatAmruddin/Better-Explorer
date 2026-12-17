@@ -295,7 +295,9 @@
 "Better Explorer can't reach %@. The computer may be turned off, asleep, or not on this network, or the name may be misspelled." = "Better Explorer can't reach %@. The computer may be turned off, asleep, or not on this network, or the name may be misspelled.";
 "Better Explorer can't see computers on this network until you allow Local Network access in System Settings › Privacy & Security › Local Network. You can still type \\\\server\\share in the address bar." = "Better Explorer can't see computers on this network until you allow Local Network access in System Settings › Privacy & Security › Local Network. You can still type \\\\server\\share in the address bar.";
 "Better Explorer checks whether the file is on this Mac before previewing it." = "Better Explorer checks whether the file is on this Mac before previewing it.";
+"Better Explorer copies it to your Applications folder." = "Better Explorer copies it to your Applications folder.";
 "Better Explorer copies the backed-up version into “%@”. If an item with the same name is there, you choose whether to replace it (it goes to the Trash), skip, or keep both." = "Better Explorer copies the backed-up version into “%@”. If an item with the same name is there, you choose whether to replace it (it goes to the Trash), skip, or keep both.";
+"Better Explorer copies version %@ to your Applications folder." = "Better Explorer copies version %@ to your Applications folder.";
 "Better Explorer couldn't connect to %@." = "Better Explorer couldn't connect to %@.";
 "Better Explorer couldn't disconnect “%@”." = "Better Explorer couldn't disconnect “%@”.";
 "Better Explorer couldn't open %@." = "Better Explorer couldn't open %@.";
@@ -316,7 +318,7 @@
 "Better Explorer keeps up to %d workspaces. Delete one to save another." = "Better Explorer keeps up to %d workspaces. Delete one to save another.";
 "Better Explorer needs Full Disk Access to look inside Time Machine backups. Turn it on for Better Explorer in System Settings › Privacy & Security › Full Disk Access, then reopen this tab." = "Better Explorer needs Full Disk Access to look inside Time Machine backups. Turn it on for Better Explorer in System Settings › Privacy & Security › Full Disk Access, then reopen this tab.";
 "Better Explorer needs permission to show the Trash" = "Better Explorer needs permission to show the Trash";
-"Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back items deleted in Finder, use Finder's Put Back." = "Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back items deleted in Finder, use Finder's Put Back.";
+"Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back other items, cut them here and paste them where you want them." = "Better Explorer only knows where items came from if Better Explorer moved them to the Trash. To put back other items, cut them here and paste them where you want them.";
 "Better Explorer reads this Windows shortcut. It doesn't convert it to a Mac shortcut." = "Better Explorer reads this Windows shortcut. It doesn't convert it to a Mac shortcut.";
 "Better Explorer runs every window in one process to keep memory use low." = "Better Explorer runs every window in one process to keep memory use low.";
 "Better Explorer shows “%@” read-only: copy or drag items out, or use Extract all." = "Better Explorer shows “%@” read-only: copy or drag items out, or use Extract all.";
@@ -613,6 +615,7 @@
 "Discovering items…" = "Discovering items…";
 "Disk Cleanup" = "Disk Cleanup";
 "Disk image" = "Disk image";
+"Disk images" = "Disk images";
 "Dismiss" = "Dismiss";
 "Display file icon on thumbnails" = "Display file icon on thumbnails";
 "Display file size information in folder tips" = "Display file size information in folder tips";
@@ -639,6 +642,7 @@
 "Download the selected items' content to this Mac" = "Download the selected items' content to this Mac";
 "Download to preview" = "Download to preview";
 "Download to this device" = "Download to this device";
+"Downloaded apps then install without Finder. It applies at once." = "Downloaded apps then install without Finder. It applies at once.";
 "Downloading “%@”…" = "Downloading “%@”…";
 "Downloads" = "Downloads";
 "Drive %@" = "Drive %@";
@@ -858,6 +862,8 @@
 "Include system directories" = "Include system directories";
 "Included:" = "Included:";
 "Insert text:" = "Insert text:";
+"Install" = "Install";
+"Install “%@”?" = "Install “%@”?";
 "Instant Message" = "Instant Message";
 "Intel" = "Intel";
 "Internet shortcut" = "Internet shortcut";
@@ -866,6 +872,9 @@
 "Invalid name" = "Invalid name";
 "Invert Selection" = "Invert Selection";
 "Invert selection" = "Invert selection";
+"It is already in your Applications folder. The installed copy goes to the Trash." = "It is already in your Applications folder. The installed copy goes to the Trash.";
+"It is in your Applications folder, and the disk image was ejected." = "It is in your Applications folder, and the disk image was ejected.";
+"It is in your Applications folder. The disk image is still in use, so it wasn't ejected." = "It is in your Applications folder. The disk image is still in use, so it wasn't ejected.";
 "It may have been moved or deleted, be on a drive that isn't available, or be over the limit Better Explorer opens at once." = "It may have been moved or deleted, be on a drive that isn't available, or be over the limit Better Explorer opens at once.";
 "It may have been moved or deleted." = "It may have been moved or deleted.";
 "It may have been moved, renamed or deleted by another app. Close this window and try again." = "It may have been moved, renamed or deleted by another app. Close this window and try again.";
@@ -1138,6 +1147,7 @@
 "Open" = "Open";
 "Open %@" = "Open %@";
 "Open %@?" = "Open %@?";
+"Open .dmg files from browsers and other apps here" = "Open .dmg files from browsers and other apps here";
 "Open Better Explorer to:" = "Open Better Explorer to:";
 "Open Folder Options from a folder window to apply its view to similar folders." = "Open Folder Options from a folder window to apply its view to similar folders.";
 "Open Full Disk Access Settings" = "Open Full Disk Access Settings";
@@ -1246,6 +1256,7 @@
 "Quick access" = "Quick access";
 "Quit %@" = "Quit %@";
 "Quit Anyway" = "Quit Anyway";
+"Quit it, then open the disk image again to install the new version." = "Quit it, then open the disk image again to install the new version.";
 "RAR File" = "RAR File";
 "Rating" = "Rating";
 "Ratio" = "Ratio";
@@ -1316,6 +1327,7 @@
 "Replace the workspace “%@”?" = "Replace the workspace “%@”?";
 "Replace with" = "Replace with";
 "Replace with:" = "Replace with:";
+"Replace “%@”?" = "Replace “%@”?";
 "Reports %@." = "Reports %@.";
 "Reports no status." = "Reports no status.";
 "Reset Folders" = "Reset Folders";
@@ -1440,6 +1452,7 @@
 "Show" = "Show";
 "Show All" = "Show All";
 "Show File Operations" = "Show File Operations";
+"Show Files" = "Show Files";
 "Show Last Tab" = "Show Last Tab";
 "Show Next Tab" = "Show Next Tab";
 "Show Package Contents" = "Show Package Contents";
@@ -1962,6 +1975,7 @@
 "Verify new copies by default" = "Verify new copies by default";
 "Verifying copies… %@%%" = "Verifying copies… %@%%";
 "Version" = "Version";
+"Version %@ is in your Applications folder, and this disk image has version %@. The installed copy goes to the Trash." = "Version %@ is in your Applications folder, and this disk image has version %@. The installed copy goes to the Trash.";
 "Version:" = "Version:";
 "Vertical resolution" = "Vertical resolution";
 "Very long (over 60 minutes)" = "Very long (over 60 minutes)";
@@ -2043,7 +2057,7 @@
 "Zoom" = "Zoom";
 "\\\\server\\share" = "\\\\server\\share";
 "\n\nThis can't be undone." = "\n\nThis can't be undone.";
-"\n\nYou can also open it with DiskImageMounter from Finder." = "\n\nYou can also open it with DiskImageMounter from Finder.";
+"\n\nYou can also try Open with ▸ DiskImageMounter." = "\n\nYou can also try Open with ▸ DiskImageMounter.";
 "a resource fork" = "a resource fork";
 "access-list permissions" = "access-list permissions";
 "allowed" = "allowed";
@@ -2070,13 +2084,14 @@
 "macOS can free up another %@ of purgeable space (caches, snapshots, optimized iCloud files) when needed." = "macOS can free up another %@ of purgeable space (caches, snapshots, optimized iCloud files) when needed.";
 "macOS can read NTFS drives but can't write to them, so files on this drive can't be changed, renamed or deleted here. To change them, copy them to another drive, or reformat the drive as exFAT (which erases it)." = "macOS can read NTFS drives but can't write to them, so files on this drive can't be changed, renamed or deleted here. To change them, copy them to another drive, or reformat the drive as exFAT (which erases it).";
 "macOS can read NTFS drives but can't write to them." = "macOS can read NTFS drives but can't write to them.";
+"macOS didn't change the default app." = "macOS didn't change the default app.";
 "macOS has no archive bit. Time Machine backs up changed files automatically." = "macOS has no archive bit. Time Machine backs up changed files automatically.";
 "macOS has no archive bit. Time Machine backs up changed files automatically; this item is excluded from Time Machine backups." = "macOS has no archive bit. Time Machine backs up changed files automatically; this item is excluded from Time Machine backups.";
 "macOS has no archive bit. Time Machine backs up changed files automatically; this item is included in backups." = "macOS has no archive bit. Time Machine backs up changed files automatically; this item is included in backups.";
 "macOS keeps Mac-only properties in hidden “._” files there, which Windows and other devices ignore or delete." = "macOS keeps Mac-only properties in hidden “._” files there, which Windows and other devices ignore or delete.";
-"macOS manages the Trash size. To remove items automatically after 30 days, use Finder › Settings › Advanced." = "macOS manages the Trash size. To remove items automatically after 30 days, use Finder › Settings › Advanced.";
+"macOS manages the Trash size." = "macOS manages the Trash size.";
 "macOS protects the Trash folder. To see, restore and empty items here, turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, then come back and select Try Again." = "macOS protects the Trash folder. To see, restore and empty items here, turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, then come back and select Try Again.";
-"macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, or empty the Trash in Finder." = "macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, or empty the Trash in Finder.";
+"macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, then try again." = "macOS protects the Trash folder. Turn on Better Explorer in System Settings → Privacy & Security → Full Disk Access, then try again.";
 "none in this folder" = "none in this folder";
 "not allowed" = "not allowed";
 "not selected" = "not selected";
@@ -2114,6 +2129,7 @@
 "“%@” couldn't be downloaded" = "“%@” couldn't be downloaded";
 "“%@” couldn't be ejected." = "“%@” couldn't be ejected.";
 "“%@” couldn't be extracted." = "“%@” couldn't be extracted.";
+"“%@” couldn't be installed." = "“%@” couldn't be installed.";
 "“%@” couldn't be mounted (%@). Showing its contents read-only instead." = "“%@” couldn't be mounted (%@). Showing its contents read-only instead.";
 "“%@” couldn't be mounted." = "“%@” couldn't be mounted.";
 "“%@” couldn't be opened." = "“%@” couldn't be opened.";
@@ -2135,12 +2151,14 @@
 "“%@” is in %@. Any files in it that are only available online will be downloaded to this Mac before they're moved." = "“%@” is in %@. Any files in it that are only available online will be downloaded to this Mac before they're moved.";
 "“%@” is in use." = "“%@” is in use.";
 "“%@” is in use. Close any files, folders or apps that use it, then try again." = "“%@” is in use. Close any files, folders or apps that use it, then try again.";
+"“%@” is installed." = "“%@” is installed.";
 "“%@” is larger than any file can be. Use a smaller size, like 5GB or gigantic." = "“%@” is larger than any file can be. Use a smaller size, like 5GB or gigantic.";
 "“%@” is locked. Unlock it in Get Info, then try again." = "“%@” is locked. Unlock it in Get Info, then try again.";
 "“%@” is no longer available." = "“%@” is no longer available.";
 "“%@” is no longer in the Trash." = "“%@” is no longer in the Trash.";
 "“%@” is not a folder." = "“%@” is not a folder.";
 "“%@” is now the desktop background." = "“%@” is now the desktop background.";
+"“%@” is open." = "“%@” is open.";
 "“%@” is reserved by the system. Choose a different name." = "“%@” is reserved by the system. Choose a different name.";
 "“%@” is the name of the page that lists your libraries. Choose a different name." = "“%@” is the name of the page that lists your libraries. Choose a different name.";
 "“%@” is too large for the format of the destination." = "“%@” is too large for the format of the destination.";
@@ -2157,13 +2175,12 @@
 "“%@” isn't empty anymore, so it wasn't removed." = "“%@” isn't empty anymore, so it wasn't removed.";
 "“%@” needs a search term after it." = "“%@” needs a search term after it.";
 "“%@” needs a search term before it." = "“%@” needs a search term before it.";
-"“%@” opened in Finder. Drag the app onto Applications to install it." = "“%@” opened in Finder. Drag the app onto Applications to install it.";
 "“%@” opens this address in your browser:\n\n%@\n\nSite: %@" = "“%@” opens this address in your browser:\n\n%@\n\nSite: %@";
 "“%@” points to this file on your Mac:\n\n%@" = "“%@” points to this file on your Mac:\n\n%@";
 "“%@” was changed by another app while this window was open." = "“%@” was changed by another app while this window was open.";
 "“%@” was changed by another app." = "“%@” was changed by another app.";
 "“%@” was disconnected." = "“%@” was disconnected.";
-"“%@” wasn't mounted. If it has a license agreement, open it from Finder." = "“%@” wasn't mounted. If it has a license agreement, open it from Finder.";
+"“%@” wasn't mounted. If it has a license agreement, open it with DiskImageMounter." = "“%@” wasn't mounted. If it has a license agreement, open it with DiskImageMounter.";
 "“%@” wasn't searched" = "“%@” wasn't searched";
 "“%@” would expand to %@." = "“%@” would expand to %@.";
 "“%@” would expand to %@. Better Explorer doesn't extract archives that large." = "“%@” would expand to %@. Better Explorer doesn't extract archives that large.";

@@ -20,6 +20,18 @@ enum DialogStyle {
     static let noteFont = NSFont.systemFont(ofSize: 11)
     static let buttonHeight: CGFloat = 26
     static let buttonMinWidth: CGFloat = 82
+
+    /// A one-paragraph explanation under a switch in a General group, aligned with the switch's title.
+    static func note(_ text: String) -> NSView {
+        let note = NSTextField(wrappingLabelWithString: text)
+        note.font = noteFont
+        note.textColor = Theme.secondaryText
+        note.isSelectable = false
+        note.preferredMaxLayoutWidth = 300
+        let indent = NSStackView(views: [note])
+        indent.edgeInsets = NSEdgeInsets(top: 0, left: 20, bottom: 0, right: 0)
+        return indent
+    }
 }
 
 /// Flat, rounded push button like a Windows 11 dialog button. The default button gets an accent border.

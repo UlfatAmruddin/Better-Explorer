@@ -13,7 +13,7 @@ enum ExtensionCatalog {
         ("Windows, tabs and the search box", [
             WindowHooks.didCreate, WindowHooks.willDisplay, WindowHooks.didDisplay, WindowHooks.selectionChanged,
             WindowHooks.viewStateChanged, WindowHooks.itemFilters, WindowHooks.tabTitle, WindowHooks.openFolder,
-            WindowHooks.startLocation, WindowHooks.restoreSession, TabState.visibleItemsFilter,
+            WindowHooks.startLocation, WindowHooks.restoreSession, WindowHooks.openDiskImage, TabState.visibleItemsFilter,
             BrowserWindowController.networkAddressHandler, BrowserWindowController.unresolvedAddress,
             BrowserWindowController.volumeUnmountHandler,
             AddressBar.recentLocations, AddressBar.editTextProviders, AddressBar.annotationProviders, Breadcrumbs.builders,

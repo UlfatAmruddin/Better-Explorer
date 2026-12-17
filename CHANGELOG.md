@@ -3,6 +3,17 @@
 All notable user-visible changes. Versions follow `VERSION`; requirement IDs refer to [docs/SPEC.md](docs/SPEC.md) and
 their status is in [docs/FEATURE-STATUS.md](docs/FEATURE-STATUS.md).
 
+## Unreleased
+
+### Added
+- Opening an app's disk image asks to **install the app**: it is copied to Applications, the image is ejected, and you can open
+  the app right away. If the app is already there, you see both versions, and the old one goes to the Trash. It works for
+  images with or without an Applications shortcut.
+- **Folder Options ▸ General ▸ Disk images** makes Better Explorer open the .dmg files you download in a browser.
+
+### Changed
+- Better Explorer no longer needs Finder to be running, and never starts it. Show in Finder appears only while Finder is open.
+
 ## 0.6.1
 
 ### Changed

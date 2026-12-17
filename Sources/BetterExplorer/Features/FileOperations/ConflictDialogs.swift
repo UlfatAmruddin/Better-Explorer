@@ -7,7 +7,8 @@ import UniformTypeIdentifiers
 enum ConflictFlow {
     /// Called from the job's worker; returns one decision per conflict, in order.
     static func resolve(_ conflicts: [Conflict], job: OperationCenter.Job) async -> [ConflictDecision] {
-        await withCheckedContinuation { continuation in
+        if job.replacesExisting { return conflicts.map { _ in ConflictDecision(.replace) } }
+        return await withCheckedContinuation { continuation in
             DispatchQueue.main.async {
                 run(conflicts, job: job) { continuation.resume(returning: $0) }
             }

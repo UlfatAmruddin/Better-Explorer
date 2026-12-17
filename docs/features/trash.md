@@ -14,7 +14,7 @@ Code: `Sources/BetterExplorer/Features/Trash/`, `Sources/BetterExplorerCore/Tras
 | FE-077 | Empty Trash (command bar, background and tree menus, File menu, ⇧⌘⌫) with Explorer's "Are you sure you want to permanently delete these N items?" | Implemented | Headless: sheet text logged, Yes emptied the test Trash |
 | FE-090 | Delete in the Trash = permanent delete with "Are you sure you want to permanently delete this file?" (Yes/No, No is default) | Implemented | Headless: sheet text logged, item removed |
 | FE-077 | Properties (item: original location, date deleted, size measured on request; location: per-volume Trash usage and free space) | Implemented | Built; manual reading of code paths (alerts are modal, not snapshotted) |
-| FE-077 | Full Disk Access boundary: honest page with "Open Full Disk Access Settings", "Try Again", "Show the Trash in Finder" | Implemented | Headless with `BETTER_EXPLORER_TEST_TRASH_DENIED=1` (snapshot) |
+| FE-077 | Full Disk Access boundary: honest page with "Open Full Disk Access Settings", "Try Again", "Show the Trash in Finder" (only while Finder is running) | Implemented | Headless with `BETTER_EXPLORER_TEST_TRASH_DENIED=1` (snapshot) |
 | — | Undo of Restore (⌘Z moves the items back to the Trash; redo restores) | Implemented | Code path reuses `OperationCenter.registerUndoTrash` |
 | — | Recycle Bin settings (max size, "Don't move files to the Recycle Bin") | Boundary | macOS has no such per-volume settings; Properties says so and points to Finder's 30-day option |
 

@@ -23,6 +23,8 @@ final class OperationCenter {
         var presentedAs: PresentedJob?
         /// False for undo/redo jobs (they register their own inverse).
         var registersUndo = true
+        /// The user already agreed to replace what is there, so conflicts aren't asked about again.
+        var replacesExisting = false
         /// Set once the job may run (queued jobs wait).
         var hasLaunched = false
         init(transfer: FileTransfer, window: NSWindow?) {
@@ -137,12 +139,13 @@ final class OperationCenter {
 
     /// Starts a journaled copy/move job (FE-125) with Explorer's dialogs and the progress window.
     func start(_ kind: TransferKind, sources: [URL], destination: URL, window: NSWindow?, registersUndo: Bool = true,
-               completion: @escaping (TransferReport) -> Void) {
+               replacesExisting: Bool = false, completion: @escaping (TransferReport) -> Void) {
         let transfer = FileTransfer(kind: kind, sources: sources, destination: destination,
                                     journal: FileOpsEnvironment.makeJournal(kind, sources: sources, destination: destination),
                                     options: FileOpsEnvironment.transferOptions)
         let job = Job(transfer: transfer, window: window)
         job.registersUndo = registersUndo
+        job.replacesExisting = replacesExisting
         jobs.append(job)
         Self.prepareJob.send(job)
         post()

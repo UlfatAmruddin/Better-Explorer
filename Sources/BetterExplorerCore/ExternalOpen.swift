@@ -14,6 +14,8 @@ public enum ExternalOpen {
 
     public struct Plan: Equatable, Sendable {
         public let targets: [Target]
+        /// Disk images to mount, each opening once macOS has mounted it.
+        public let images: [URL]
         public let skipped: Int
     }
 
@@ -34,9 +36,14 @@ public enum ExternalOpen {
     public static func plan(_ items: [FileItem], skipped: Int, ownLocation: (FileItem) -> Location?) -> Plan {
         var targets: [Target] = []
         var indexes: [Location: Int] = [:]
+        var images: [URL] = []
         var skipped = skipped
         for item in items {
-            let isFull = targets.count >= maxTabs
+            let isFull = targets.count + images.count >= maxTabs
+            if !item.isFolder, DiskImage.isDiskImage(item.url) {
+                if isFull { skipped += 1 } else { images.append(item.url) }
+                continue
+            }
             let target = target(for: item, own: item.isFolder || isFull ? nil : ownLocation(item))
             if let index = indexes[target.location] {
                 targets[index].select += target.select
@@ -47,7 +54,7 @@ public enum ExternalOpen {
                 targets.append(target)
             }
         }
-        return Plan(targets: targets, skipped: skipped)
+        return Plan(targets: targets, images: images, skipped: skipped)
     }
 
     /// Packages are revealed too: Show Package Contents stays the explicit way in.

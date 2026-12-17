@@ -105,7 +105,8 @@ parent; an external change while a rename field is open keeps the typed text.
 ## macOS Services and outside opens (FE-218)
 
 Status: implemented; the headless checks pass, and the manual list below still has to be run in a GUI session. Better Explorer stays an
-ordinary app beside Finder: the folder handler rank stays None, Show in Finder is unchanged, and nothing claims to replace
+ordinary app beside Finder: the folder handler rank stays None, Show in Finder is offered only while Finder is running (Better
+Explorer never starts it), disk images are claimed only when the user turns that on (FE-171), and nothing claims to replace
 Finder (other apps' Reveal actions and Open/Save dialogs stay Finder's). Services don't exist on Windows, so this is
 a macOS adaptation, not Explorer parity.
 

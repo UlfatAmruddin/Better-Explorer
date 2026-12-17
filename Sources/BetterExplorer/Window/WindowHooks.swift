@@ -30,6 +30,11 @@ enum WindowHooks {
     static let restoreSession = Provided<((AppDelegate) -> Void)?>(
         "WindowHooks.restoreSession", "Reopens the last session's windows at launch.", signature: "(app)", default: nil)
 
+    /// A disk image opened from outside Better Explorer (a browser, the Dock, `open -a`).
+    static let openDiskImage = Provided<((URL) -> Void)?>(
+        "WindowHooks.openDiskImage", "Mounts a disk image another app asked to open, and shows what it holds.",
+        signature: "(image)", default: nil)
+
     static func filter(_ items: [FileItem], _ location: Location) -> [FileItem] {
         itemFilters.apply(items, location)
     }
