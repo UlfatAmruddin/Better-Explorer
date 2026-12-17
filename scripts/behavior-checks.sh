@@ -173,6 +173,13 @@ if want headless; then
   contains "Show in Finder is only logged" "$R/h.txt" "reveal $P/a.txt"
   run "$R" "$R/F" "wait:1;select:a.txt;click:file.showInFinder;wait:0.5;log:$R/h2.txt;quit" BETTER_EXPLORER_TEST_FINDER=off
   lacks "Finder isn't started when it isn't running" "$R/h2.txt" "reveal"
+  # macOS opens a location file with Finder, so it must not go to macOS while Finder is off.
+  printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>URL</key><string>file:///tmp</string></dict></plist>' > "$R/F/place.fileloc"
+  run "$R" "$R/F" "wait:1;openitem:place.fileloc;wait:2;log:$R/h3.txt;quit" BETTER_EXPLORER_TEST_FINDER=off
+  check "a file only Finder opens isn't sent to macOS" "$R/h3.txt" "system open: none"
+  run "$R" "$R/F" "wait:1;openitem:place.fileloc;wait:2;log:$R/h4.txt;quit"
+  contains "it is while Finder runs" "$R/h4.txt" "open $P/place.fileloc"
+  rm -f "$R/F/place.fileloc"
   contains "Open in Terminal is only logged" "$R/h.txt" "Terminal"
   discard headless "$R"
 fi

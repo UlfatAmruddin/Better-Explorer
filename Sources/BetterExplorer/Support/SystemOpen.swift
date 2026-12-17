@@ -30,12 +30,18 @@ enum SystemOpen {
     /// Opens a file or an address (web, `x-apple.systempreferences:`, `smb:`).
     @discardableResult
     static func open(_ url: URL) -> Bool {
+        if wouldStartFinder(url) { return refuseFinder([url]) }
         if suppressed("open \(url.isFileURL ? url.path : url.absoluteString)") { return true }
         return NSWorkspace.shared.open(url)
     }
 
     /// Opens a file in its default app and reports that app (nil in headless runs or on failure).
     static func open(_ url: URL, completion: @escaping (NSRunningApplication?, Error?) -> Void) {
+        if wouldStartFinder(url) {
+            refuseFinder([url])
+            completion(nil, nil)
+            return
+        }
         if suppressed("open \(url.path)") {
             completion(nil, nil)
             return
@@ -47,6 +53,11 @@ enum SystemOpen {
     static func open(_ urls: [URL], withApplicationAt app: URL,
                      configuration: NSWorkspace.OpenConfiguration = NSWorkspace.OpenConfiguration(),
                      completion: ((NSRunningApplication?, Error?) -> Void)? = nil) {
+        if isFinder(app), !isFinderRunning {
+            refuseFinder(urls)
+            completion?(nil, nil)
+            return
+        }
         if suppressed("open \(urls.map(\.path).joined(separator: ", ")) with \(app.deletingPathExtension().lastPathComponent)") {
             completion?(nil, nil)
             return
@@ -83,17 +94,37 @@ enum SystemOpen {
         return true
     }
 
-    /// A Finder window with these items selected (Show in Finder).
+    /// A Finder window with these items selected (Show in Finder), or a tab here when Finder isn't running.
     static func reveal(_ urls: [URL]) {
+        guard isFinderRunning else { refuseFinder(urls); return }
         if suppressed("reveal \(urls.map(\.path).joined(separator: ", "))") { return }
         NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
-    /// Finder is never started by Better Explorer: what only Finder can show is offered while it already runs.
-    /// A headless run says so in `BETTER_EXPLORER_TEST_FINDER` (off = not running).
+    // MARK: Finder is never started
+
+    private static let finderIdentifier = "com.apple.finder"
+
+    /// Many people quit Finder to save memory, so Better Explorer never starts it; what only Finder can show is offered
+    /// while it already runs. A headless run says so in `BETTER_EXPLORER_TEST_FINDER` (off = not running).
     static var isFinderRunning: Bool {
         if isSuppressed { return Automation.environment["BETTER_EXPLORER_TEST_FINDER"] != "off" }
-        return !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").isEmpty
+        return !NSRunningApplication.runningApplications(withBundleIdentifier: finderIdentifier).isEmpty
+    }
+
+    /// Finder is macOS's default app for folders, disks and location files.
+    private static func wouldStartFinder(_ url: URL) -> Bool {
+        guard url.isFileURL, !isFinderRunning, let app = NSWorkspace.shared.urlForApplication(toOpen: url) else { return false }
+        return isFinder(app)
+    }
+
+    private static func isFinder(_ app: URL) -> Bool { Bundle(url: app)?.bundleIdentifier == finderIdentifier }
+
+    /// Shows the items in Better Explorer instead.
+    @discardableResult
+    private static func refuseFinder(_ urls: [URL]) -> Bool {
+        (NSApp.delegate as? AppDelegate)?.openExternal(urls)
+        return true
     }
 
     /// macOS's own disk image opener, by name: Better Explorer itself may be the default app for disk images.
