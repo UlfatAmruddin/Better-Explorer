@@ -3,7 +3,7 @@
 All notable user-visible changes. Versions follow `VERSION`; requirement IDs refer to [docs/SPEC.md](docs/SPEC.md) and
 their status is in [docs/FEATURE-STATUS.md](docs/FEATURE-STATUS.md).
 
-## Unreleased
+## 0.6.3
 
 ### Fixed
 - Nothing in Better Explorer can start Finder anymore: folders and location files that macOS would hand to Finder show in
