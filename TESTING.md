@@ -39,6 +39,7 @@ Steps (separated by `;`; the first `:` separates a step from its argument):
 | Step | Does |
 |---|---|
 | `wait:1.5` | pause (seconds) |
+| `waitbutton:Install`, `waitfolder:Name` | wait until a sheet or dialog has that button, or the tab shows that folder (at most 60 s). Use these over `wait:` for anything a slow machine could delay |
 | `event` | post an event boundary (undo grouping closes per event); put it after each user action |
 | `select:a.txt\|b.md` | select rows by name in the active tab (empty = none) |
 | `click:<command id>` | perform a registry command with the active tab's context, e.g. `click:edit.copy`, `click:file.newFolder`, `click:view.previewPane`, `click:tab.closeRight` |

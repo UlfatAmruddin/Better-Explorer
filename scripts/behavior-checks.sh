@@ -1873,7 +1873,7 @@ if want diskimages; then
     printf 'not a disk image' > "$D/broken.dmg"
 
     # Double-click mounts and opens the volume in the same window; a second open finds it where it is.
-    run "$R" "$D" "wait:1;openitem:plain.dmg;wait:4;log:$R/p1.txt;location:$D;wait:1;openitem:plain.dmg;wait:4;log:$R/p2.txt;quit"
+    run "$R" "$D" "wait:1;openitem:plain.dmg;waitfolder:${V}P;waitload;log:$R/p1.txt;location:$D;wait:1;openitem:plain.dmg;waitfolder:${V}P;waitload;log:$R/p2.txt;quit"
     check "a disk image opens its volume here" "$R/p1.txt" "folder: /Volumes/${V}P"
     check "its contents are listed" "$R/p1.txt" "rows: readme.txt"
     contains "it mounts without a Finder window" "$R/p1.txt" "attach $D/plain.dmg (no Finder window)"
@@ -1896,7 +1896,7 @@ if want diskimages; then
     if hdiutil create -quiet -fs HFS+ -volname "${V}A" -srcfolder "$D/app" -format UDZO "$D/installer.dmg" && \
        hdiutil create -quiet -fs HFS+ -volname "${V}B" -srcfolder "$D/alone" -format UDZO "$D/alone.dmg"; then
       xattr -w com.apple.quarantine "0083;65000000;Check;" "$D/installer.dmg"
-      run "$R" "$D" "wait:1;openitem:installer.dmg;wait:4;log:$R/a1.txt;button:Install;wait:4;log:$R/a2.txt;button:Open;wait:1;log:$R/a3.txt;quit" "$APPS"
+      run "$R" "$D" "wait:1;openitem:installer.dmg;waitbutton:Install;log:$R/a1.txt;button:Install;waitbutton:Open;log:$R/a2.txt;button:Open;wait:1;log:$R/a3.txt;quit" "$APPS"
       contains "an app installer asks to install the app" "$R/a1.txt" "Install “Demo”?"
       check "the window stays in its folder" "$R/a1.txt" "folder: $R/D"
       contains "it says when the app is installed" "$R/a2.txt" "“Demo” is installed."
@@ -1908,15 +1908,15 @@ if want diskimages; then
       lacks "a plain image doesn't offer an install" "$R/p1.txt" "Install “"
 
       # Opened from another app (a browser), without an Applications link, over the older version.
-      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;wait:4;log:$R/a4.txt;button:Replace;wait:4;log:$R/a5.txt;quit" "$APPS"
+      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;waitbutton:Replace;log:$R/a4.txt;button:Replace;waitbutton:Open;log:$R/a5.txt;quit" "$APPS"
       contains "an image from another app asks too" "$R/a4.txt" "Replace “Demo”?"
       contains "it names both versions" "$R/a4.txt" "Version 2.0 is in your Applications folder, and this disk image has version 3.0."
       contains "replacing asks nothing more" "$R/a5.txt" "“Demo” is installed."
       fact "the new version is in Applications" test "$(app_version "$R/Applications/Demo.app")" = 3.0
       fact "the old version is in the Trash" test "$(app_version "$R/trash/Demo.app")" = 2.0
-      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;wait:4;button:Show Files;wait:2;log:$R/a6.txt;quit" "$APPS"
+      run "$R" "$D" "wait:1;opendoc:$D/alone.dmg;waitbutton:Show Files;button:Show Files;waitfolder:${V}B;log:$R/a6.txt;quit" "$APPS"
       check "Show Files opens the disk image" "$R/a6.txt" "folder: /Volumes/${V}B"
-      run "$R" "$D" "wait:1;opendoc:$D/plain.dmg;wait:4;log:$R/a7.txt;quit" "$APPS"
+      run "$R" "$D" "wait:1;opendoc:$D/plain.dmg;waitfolder:${V}P;log:$R/a7.txt;quit" "$APPS"
       check "a plain image from another app opens here" "$R/a7.txt" "folder: /Volumes/${V}P"
     else
       echo "skip  app installer: hdiutil couldn't create it"
@@ -1924,7 +1924,7 @@ if want diskimages; then
     detach_check_volumes
 
     # An ISO mounts the same way.
-    run "$R" "$D" "wait:1;openitem:disc.iso;wait:4;log:$R/i1.txt;quit"
+    run "$R" "$D" "wait:1;openitem:disc.iso;waitfolder:${V}I;log:$R/i1.txt;quit"
     check "an ISO opens its volume here" "$R/i1.txt" "folder: /Volumes/${V}I"
     detach_check_volumes
 
@@ -1944,7 +1944,7 @@ if want diskimages; then
 
     # After a hand-off, the volume opens here once macOS has mounted it (the check mounts it in macOS's place). A
     # mount before the hand-off is registered (a slow launch) is found too, as the hand-off looks once when it starts.
-    run "$R" "$D" "wait:1;mounthandoff:$D/plain.dmg;wait:8;log:$R/h1.txt;quit" &
+    run "$R" "$D" "wait:1;mounthandoff:$D/plain.dmg;waitfolder:${V}P;log:$R/h1.txt;quit" &
     BETTER_EXPLORER_RUN=$!
     sleep 4
     hdiutil attach -quiet -nobrowse -noautoopen "$D/plain.dmg" </dev/null >/dev/null 2>&1

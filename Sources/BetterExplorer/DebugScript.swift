@@ -24,7 +24,16 @@ enum DebugScript {
 
     /// Holds the script until it returns true: called with `elapsed` 0 to start, then every few ms.
     typealias WaitStep = (_ argument: String, _ window: BrowserWindowController?, _ elapsed: TimeInterval) -> Bool
-    private static var waitSteps: [String: WaitStep] = [:]
+    private static var waitSteps: [String: WaitStep] = [
+        "waitbutton": { title, window, elapsed in
+            findButton(title, in: (window?.window?.attachedSheet ?? NSApp.modalWindow)?.contentView) != nil || elapsed > readyTimeout
+        },
+        "waitfolder": { name, window, elapsed in
+            window?.activeTab.location.folderURL?.lastPathComponent == name || elapsed > readyTimeout
+        },
+    ]
+    /// How long the built-in waits hold: past it the script goes on, so its checks fail and say what was there instead.
+    private static let readyTimeout: TimeInterval = 60
     static func registerWaitStep(_ name: String, _ step: @escaping WaitStep) {
         guard claim(name) else { return }
         waitSteps[name] = step
